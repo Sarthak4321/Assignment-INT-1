@@ -1,0 +1,30 @@
+{
+  "name": "ai-text-classification-api",
+  "version": "1.0.0",
+  "description": "Production-grade AI-Assisted Text Classification API using Express.js and Google Gemini (@google/genai).",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/**/*.test.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "gemini",
+    "google-genai",
+    "text-classification",
+    "clean-architecture"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "zod": "^3.24.2"
+  }
+}

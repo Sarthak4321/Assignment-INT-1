@@ -1,0 +1,351 @@
+{
+  "info": {
+    "_postman_id": "a7f4c2b1-8e3d-4c9a-9f12-104c8a2d9001",
+    "name": "AI-Assisted Text Classification API",
+    "description": "Production-grade Express.js + Google Gemini (@google/genai) text classification API covering Complaint, Query, Feedback, and Other categories, plus validation and health checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Health payload indicates ok', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.status).to.eql('ok');",
+              "  pm.expect(json.timestamp).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Classify - Complaint",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"I was charged twice for my subscription this month and nobody has replied to my support ticket for three days!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/classify",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "classify"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response matches classification schema and predicts Complaint', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.category).to.eql('Complaint');",
+              "  pm.expect(json.data.confidence).to.be.within(0, 1);",
+              "  pm.expect(json.data.processing_time_ms).to.be.a('number').and.above(0);",
+              "  pm.expect(json.data.original_text).to.be.a('string');",
+              "  pm.expect(json.timestamp).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Classify - Query",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Do you offer annual billing discounts for teams of 20 or more users?\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/classify",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "classify"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response predicts Query with valid confidence', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.category).to.eql('Query');",
+              "  pm.expect(json.data.confidence).to.be.within(0, 1);",
+              "  pm.expect(json.data.processing_time_ms).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Classify - Feedback",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"The new dark mode dashboard looks super clean! Adding keyboard shortcuts for navigation would make it even better.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/classify",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "classify"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response predicts Feedback with valid confidence', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.category).to.eql('Feedback');",
+              "  pm.expect(json.data.confidence).to.be.within(0, 1);",
+              "  pm.expect(json.data.processing_time_ms).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Classify - Other",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Hello there, happy Tuesday!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/classify",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "classify"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response predicts Other with valid confidence', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.category).to.eql('Other');",
+              "  pm.expect(json.data.confidence).to.be.within(0, 1);",
+              "  pm.expect(json.data.processing_time_ms).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Error - Empty String",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"   \"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/classify",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "classify"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Returns standardized VALIDATION_ERROR envelope', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.error.code).to.eql('VALIDATION_ERROR');",
+              "  pm.expect(json.error.message).to.be.a('string').and.not.empty;",
+              "  pm.expect(json.timestamp).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Error - Non-String Input",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": 12345\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/classify",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "classify"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Returns standardized VALIDATION_ERROR envelope', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.error.code).to.eql('VALIDATION_ERROR');",
+              "  pm.expect(json.error.message).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Error - Exceeds 2000 Characters",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"This is a deliberately oversized test string that gets expanded in the pre-request script.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/classify",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "classify"]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.request.body.raw = JSON.stringify({ text: 'a'.repeat(2001) });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Returns VALIDATION_ERROR for oversized text', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.error.code).to.eql('VALIDATION_ERROR');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
