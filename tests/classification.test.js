@@ -35,17 +35,17 @@ describe('Environment Configuration (src/config/env.js)', () => {
 
 describe('Fallback Normalization (normalizeClassificationOutput)', () => {
   it('accepts valid JSON and canonicalizes category casing', () => {
-    const result = normalizeClassificationOutput('{"category":"complaint","confidence":0.956}');
-    assert.deepEqual(result, { category: 'Complaint', confidence: 0.96 });
+    const result = normalizeClassificationOutput('{"category":"complaint","confidence":9.556}');
+    assert.deepEqual(result, { category: 'Complaint', confidence: 9.56 });
   });
 
   it('strips markdown fences if returned unexpectedly', () => {
-    const result = normalizeClassificationOutput('```json\n{"category":"Query","confidence":0.88}\n```');
-    assert.deepEqual(result, { category: 'Query', confidence: 0.88 });
+    const result = normalizeClassificationOutput('```json\n{"category":"Query","confidence":8.8}\n```');
+    assert.deepEqual(result, { category: 'Query', confidence: 8.8 });
   });
 
   it('maps unknown category predictably to Other with capped fallback confidence', () => {
-    const result = normalizeClassificationOutput('{"category":"Spam","confidence":0.99}');
+    const result = normalizeClassificationOutput('{"category":"Spam","confidence":9.9}');
     assert.deepEqual(result, { category: 'Other', confidence: 0.5 });
   });
 
@@ -53,7 +53,7 @@ describe('Fallback Normalization (normalizeClassificationOutput)', () => {
     const missingConf = normalizeClassificationOutput('{"category":"Feedback"}');
     assert.deepEqual(missingConf, { category: 'Other', confidence: 0.5 });
 
-    const outOfRangeConf = normalizeClassificationOutput('{"category":"Feedback","confidence":1.4}');
+    const outOfRangeConf = normalizeClassificationOutput('{"category":"Feedback","confidence":11.4}');
     assert.deepEqual(outOfRangeConf, { category: 'Other', confidence: 0.5 });
   });
 
@@ -68,7 +68,7 @@ describe('Classification Service (src/services/classificationService.js)', () =>
     const mockAiClient = {
       models: {
         async generateContent() {
-          return { text: JSON.stringify({ category: 'Feedback', confidence: 0.91 }) };
+          return { text: JSON.stringify({ category: 'Feedback', confidence: 9.1 }) };
         },
       },
     };
@@ -80,7 +80,7 @@ describe('Classification Service (src/services/classificationService.js)', () =>
 
     assert.equal(result.original_text, 'Love the new UI!');
     assert.equal(result.category, 'Feedback');
-    assert.equal(result.confidence, 0.91);
+    assert.equal(result.confidence, 9.1);
     assert.equal(typeof result.processing_time_ms, 'number');
     assert.ok(result.processing_time_ms >= 1);
   });
@@ -96,7 +96,7 @@ describe('Classification Service (src/services/classificationService.js)', () =>
             err.status = 429;
             throw err;
           }
-          return { text: JSON.stringify({ category: 'Query', confidence: 0.87 }) };
+          return { text: JSON.stringify({ category: 'Query', confidence: 8.7 }) };
         },
       },
     };
@@ -109,7 +109,7 @@ describe('Classification Service (src/services/classificationService.js)', () =>
 
     assert.equal(attempts, 2);
     assert.equal(result.category, 'Query');
-    assert.equal(result.confidence, 0.87);
+    assert.equal(result.confidence, 8.7);
   });
 
   it('throws AIServiceError when AI gateway stays unavailable', async () => {
@@ -150,7 +150,7 @@ describe('HTTP Integration Tests (POST /api/v1/classify)', () => {
         return {
           original_text: text,
           category: 'Complaint',
-          confidence: 0.96,
+          confidence: 9.6,
           processing_time_ms: 42,
         };
       },
@@ -195,7 +195,7 @@ describe('HTTP Integration Tests (POST /api/v1/classify)', () => {
     assert.deepEqual(body.data, {
       original_text: 'App crashes whenever I export a PDF.',
       category: 'Complaint',
-      confidence: 0.96,
+      confidence: 9.6,
       processing_time_ms: 42,
     });
     assert.ok(Date.parse(body.timestamp));
